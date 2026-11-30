@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-30T08:12:37Z",
- "newestUnlockAt": "2026-11-30T06:28:52Z",
+ "generatedAt": "2026-11-30T22:31:13Z",
+ "newestUnlockAt": "2026-11-30T21:25:33Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,84 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 3239,
+   "name": "Bark",
+   "at": "2026-11-30T21:25:33Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 7660,
+   "name": "Guthix balance(4)",
+   "at": "2026-11-30T21:25:12Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 7652,
+   "name": "Guthix balance (unf)",
+   "at": "2026-11-30T21:25:06Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 10149,
+   "name": "Swamp lizard",
+   "at": "2026-11-30T21:22:55Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 7650,
+   "name": "Silver dust",
+   "at": "2026-11-30T20:59:48Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 2430,
+   "name": "Restore potion(4)",
+   "at": "2026-11-30T20:59:26Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 13496,
+   "name": "Ensouled bloodveld head",
+   "at": "2026-11-30T20:37:22Z",
+   "by": "Key Kode"
+  },
+  {
+   "id": 4125,
+   "name": "Black boots",
+   "at": "2026-11-30T20:01:02Z",
+   "by": "Key Kode"
+  },
+  {
+   "id": 21301,
+   "name": "Obsidian platebody",
+   "at": "2026-11-30T18:26:24Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 21298,
+   "name": "Obsidian helmet",
+   "at": "2026-11-30T18:26:23Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 828,
+   "name": "Mithril javelin",
+   "at": "2026-11-30T17:26:44Z",
+   "by": "Key Kode"
+  },
+  {
+   "id": 13493,
+   "name": "Ensouled dagannoth head",
+   "at": "2026-11-30T16:32:23Z",
+   "by": "Key Kode"
+  },
+  {
+   "id": 7468,
+   "name": "Pot of cornflour",
+   "at": "2026-11-30T08:50:03Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 2337,
    "name": "Raw oomlie",
