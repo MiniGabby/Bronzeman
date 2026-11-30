@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-11-29T17:47:35Z",
- "newestUnlockAt": "2026-11-29T17:15:17Z",
+ "generatedAt": "2026-11-30T00:08:38Z",
+ "newestUnlockAt": "2026-11-29T18:55:17Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,42 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 11284,
+   "name": "Dragonfire shield",
+   "at": "2026-11-29T18:55:17Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 9305,
+   "name": "Runite bolts (p++)",
+   "at": "2026-11-29T18:54:16Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 9244,
+   "name": "Dragonstone bolts (e)",
+   "at": "2026-11-29T18:52:00Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 9341,
+   "name": "Dragonstone bolts",
+   "at": "2026-11-29T18:51:52Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 11286,
+   "name": "Draconic visage",
+   "at": "2026-11-29T18:48:33Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 9144,
+   "name": "Runite bolts",
+   "at": "2026-11-29T18:46:59Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 817,
    "name": "Rune dart(p)",
