@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-02T15:06:33Z",
- "newestUnlockAt": "2026-12-01T22:46:24Z",
+ "generatedAt": "2026-12-03T17:17:06Z",
+ "newestUnlockAt": "2026-12-03T14:20:07Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,48 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 11367,
+   "name": "Bronze hasta",
+   "at": "2026-12-03T14:20:07Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 11429,
+   "name": "Attack mix(2)",
+   "at": "2026-12-03T14:07:41Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 11324,
+   "name": "Roe",
+   "at": "2026-12-03T14:07:36Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 11328,
+   "name": "Leaping trout",
+   "at": "2026-12-03T14:04:45Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 865,
+   "name": "Steel knife",
+   "at": "2026-12-03T08:46:45Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 7180,
+   "name": "Half a garden pie",
+   "at": "2026-12-03T08:42:06Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 1201,
+   "name": "Rune kiteshield",
+   "at": "2026-12-02T18:27:25Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 3833,
    "name": "Zamorak page 3",
