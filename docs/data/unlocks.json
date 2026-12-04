@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-04T09:41:57Z",
- "newestUnlockAt": "2026-12-03T19:37:16Z",
+ "generatedAt": "2026-12-04T20:47:19Z",
+ "newestUnlockAt": "2026-12-04T14:04:39Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,18 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 3351,
+   "name": "Blamish blue shell",
+   "at": "2026-12-04T14:04:39Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 3347,
+   "name": "Blamish red shell",
+   "at": "2026-12-04T13:56:09Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 11902,
    "name": "Leaf-bladed sword",
