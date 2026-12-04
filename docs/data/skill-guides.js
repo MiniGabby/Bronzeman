@@ -95,7 +95,7 @@ export default {
         from: 29, to: 99,
         candidates: [
           "smith-iron-warhammers", "smith-iron-platebodies", "smith-steel-platebodies", "smith-mithril-platebodies", "smith-adamant-platebodies",
-          "smith-bronze-dart-tips", "smith-iron-dart-tips", "smith-steel-dart-tips", "smith-mithril-dart-tips",
+          "smith-bronze-dart-tips", "smith-iron-dart-tips", "smith-steel-dart-tips", "smith-mithril-dart-tips", "smith-adamant-dart-tips",
           "bf-gold-bars", "bf-steel-bars", "bf-mithril-bars", "bf-adamantite-bars", "bf-runite-bars"
         ]
       }

@@ -11,6 +11,7 @@ import smithBronzeDartTips from "./smith-bronze-dart-tips.js";
 import smithIronDartTips from "./smith-iron-dart-tips.js";
 import smithSteelDartTips from "./smith-steel-dart-tips.js";
 import smithMithrilDartTips from "./smith-mithril-dart-tips.js";
+import smithAdamantDartTips from "./smith-adamant-dart-tips.js";
 import herblorePotions from "./herblore-potions.js";
 import craftingJewellery from "./crafting-jewellery.js";
 import smithing from "./smithing.js";
@@ -44,6 +45,7 @@ export default [
   smithIronDartTips,
   smithSteelDartTips,
   smithMithrilDartTips,
+  smithAdamantDartTips,
   ...herblorePotions,   // one file with all Herblore potions
   ...craftingJewellery, // one file with all jewellery crafting
   ...smithing,          // anvil and Blast Furnace methods for the Smithing routes
