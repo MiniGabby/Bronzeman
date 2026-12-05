@@ -12,6 +12,7 @@ import { esc, gp, short, signed, cls, duration, nf } from "../core/format.js";
 import { createMethodCard, buildList } from "../components/methodCard.js";
 import { createDhideCompare } from "../components/dhideCompare.js";
 import { createPotionDoses } from "../components/potionDoses.js";
+import { createSmithUnlocks } from "../components/smithUnlocks.js";
 import GUIDES from "../../data/skill-guides.js";
 import { tipFor } from "../core/unlockTips.js";
 import { stepsOf, timeValue, setTimeValue, missingQuests, doableAlt } from "../core/autoRoute.js";
@@ -102,6 +103,7 @@ function mountSkill(root, skill) {
     <section class="section" data-f="route" hidden></section>
     ${skill.key === "crafting" ? `<div data-f="dhide"></div>` : ""}
     ${skill.key === "herblore" ? `<div data-f="potions"></div>` : ""}
+    ${skill.key === "smithing" ? `<div data-f="smithunlocks"></div>` : ""}
     <h2 class="pagetitle small">All ${esc(skill.name)} methods</h2>
     <section class="board"><table>
       <thead><tr><th>Method</th><th class="r">Level</th><th class="r">${esc(skill.name)} ${ui.t("XP / hr", "XP per hour")}</th><th class="r">${ui.t("GP / XP", "Coins per XP")}</th><th class="r">${ui.t("Profit / hr", "Profit per hour")}</th><th class="r">${ui.t("Time to target", "Time to your goal")}</th><th class="r">${ui.t("Cost to target", "Cost to your goal")}</th><th>${ui.t("Inputs unlocked", "Items unlocked")}</th></tr></thead>
@@ -119,6 +121,9 @@ function mountSkill(root, skill) {
   // Herblore only: price per dose of every potion as (1) to (4), and which size to sell.
   const potionDoses = skill.key === "herblore" ? createPotionDoses() : null;
   if (potionDoses) $('[data-f="potions"]').replaceWith(potionDoses.el);
+  // Smithing only: items someone has the level for that nobody has unlocked yet.
+  const smithUnlocks = skill.key === "smithing" ? createSmithUnlocks() : null;
+  if (smithUnlocks) $('[data-f="smithunlocks"]').replaceWith(smithUnlocks.el);
   const openLevels = new Set();   // route steps whose "per level" table is open
 
   function fillPlayers() {
@@ -391,6 +396,7 @@ function mountSkill(root, skill) {
     renderRoute(rows, lvlNow, xpNow);
     dhide?.update({ need, lvl: lvlNow });
     potionDoses?.update();
+    smithUnlocks?.update();
 
     const host = $('[data-f="cards"]');
     for (const r of rows) {

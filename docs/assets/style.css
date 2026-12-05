@@ -422,3 +422,4 @@ li.questneed{background:var(--warn-soft);border-radius:6px;padding:2px 6px;margi
 .subtabs button:hover{color:var(--ink);background:var(--surface-2)}
 .subtabs button[aria-current]{color:var(--ink);background:var(--surface);border-color:var(--line)}
 [data-sec]{scroll-margin-top:56px}
+.smithlist summary{cursor:pointer;font-weight:600;font-size:14px;margin:4px 0 8px}
