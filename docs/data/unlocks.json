@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-06T02:20:10Z",
- "newestUnlockAt": "2026-12-05T21:38:50Z",
+ "generatedAt": "2026-12-06T20:28:22Z",
+ "newestUnlockAt": "2026-12-06T14:29:43Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,18 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 10033,
+   "name": "Chinchompa",
+   "at": "2026-12-06T14:29:43Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 22826,
+   "name": "Bluegill",
+   "at": "2026-12-06T14:15:59Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 2599,
    "name": "Adamant platebody (t)",
