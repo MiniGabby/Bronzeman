@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-05T20:27:21Z",
- "newestUnlockAt": "2026-12-05T19:12:57Z",
+ "generatedAt": "2026-12-06T02:20:10Z",
+ "newestUnlockAt": "2026-12-05T21:38:50Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,36 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 2599,
+   "name": "Adamant platebody (t)",
+   "at": "2026-12-05T21:38:50Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 10282,
+   "name": "Yew comp bow",
+   "at": "2026-12-05T21:25:06Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 12285,
+   "name": "Mithril plateskirt (g)",
+   "at": "2026-12-05T20:57:54Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 23395,
+   "name": "Adamant platebody (h2)",
+   "at": "2026-12-05T20:45:44Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 7208,
+   "name": "Wild pie",
+   "at": "2026-12-05T20:37:45Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 630,
    "name": "Blue boots",
