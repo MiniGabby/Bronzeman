@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-09T03:47:13Z",
- "newestUnlockAt": "2026-12-08T22:59:01Z",
+ "generatedAt": "2026-12-09T20:51:07Z",
+ "newestUnlockAt": "2026-12-09T17:36:37Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,54 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 28810,
+   "name": "Zombie axe",
+   "at": "2026-12-09T17:36:37Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 28899,
+   "name": "Wyrmling bones",
+   "at": "2026-12-09T14:20:14Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 28813,
+   "name": "Broken zombie axe",
+   "at": "2026-12-09T10:20:54Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 4753,
+   "name": "Verac's helm",
+   "at": "2026-12-09T09:59:57Z",
+   "by": "Arcanekitten"
+  },
+  {
+   "id": 21387,
+   "name": "Master scroll book (empty)",
+   "at": "2026-12-09T09:17:19Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 6524,
+   "name": "Toktz-ket-xil",
+   "at": "2026-12-09T08:22:15Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 21304,
+   "name": "Obsidian platelegs",
+   "at": "2026-12-09T08:19:33Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 6523,
+   "name": "Toktz-xil-ak",
+   "at": "2026-12-09T08:17:29Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 3100,
    "name": "Adamant claws",
