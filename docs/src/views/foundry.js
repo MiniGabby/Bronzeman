@@ -15,6 +15,7 @@ import * as me from "../core/me.js";
 import * as ui from "../core/ui.js";
 import { store } from "../core/store.js";
 import { tipFor } from "../core/unlockTips.js";
+import { xpForLevel } from "../core/osrs.js";
 import { esc, gp, nf, short, geTax } from "../core/format.js";
 
 export const title = "Giants' Foundry";
@@ -56,9 +57,13 @@ export function mount(root) {
       <div class="field"><label for="f-player">Account</label><select id="f-player"></select></div>
       <div class="field"><label for="f-level">Smithing level</label><input id="f-level" type="number" min="1" max="99" inputmode="numeric"></div>
       <div class="field"><label for="f-comm">Commission</label><select id="f-comm"></select></div>
+      <div class="field"><label for="f-mis">Mistakes per sword</label><input id="f-mis" type="number" min="0" max="10" step="1" inputmode="numeric"></div>
+      <div class="field"><label for="f-goal">Goal level</label><input id="f-goal" type="number" min="2" max="99" inputmode="numeric"></div>
+      <div class="field"><label for="f-earn" title="What you make an hour with a money maker. The Optimal mix counts the time it would take to earn the coins a sword costs.">Your GP / hr</label><input id="f-earn" type="number" min="0" step="100000" inputmode="numeric"></div>
       <label class="check"><input type="checkbox" id="f-rep"> Count reputation as coins</label>
     </form>
     <div class="chips" data-f="status"></div>
+    <section class="section" data-f="group"></section>
     <section class="section" data-f="sources"></section>
     <section class="section" data-f="mixes-items"></section>
     <section class="section" data-f="mixes-bars"></section>
@@ -68,7 +73,7 @@ export function mount(root) {
     <p class="fine">Game data from the wiki's <a href="${wiki("Giants' Foundry")}" target="_blank" rel="noopener">Giants' Foundry</a>, <a href="${wiki("Giants' Foundry/Strategies")}" target="_blank" rel="noopener">strategy guide</a> and <a href="${wiki("Giants' Foundry Reward Shop")}" target="_blank" rel="noopener">reward shop</a> pages. Sword quality = metal score + mould score, minus 10 for every mistake; XP, coins (twice the XP) and reputation (equal to the quality) all follow from it. Swords per hour are the wiki's estimates for steady, active play without the Smiths' Uniform.</p>`;
 
   const $ = s => root.querySelector(s);
-  const playerSel = $("#f-player"), lvlIn = $("#f-level"), commSel = $("#f-comm"), repIn = $("#f-rep");
+  const playerSel = $("#f-player"), lvlIn = $("#f-level"), commSel = $("#f-comm"), repIn = $("#f-rep"), earnIn = $("#f-earn"), misIn = $("#f-mis"), goalIn = $("#f-goal");
 
   const player = () => account ? group.all().find(p => p.name.toLowerCase() === account.toLowerCase()) : null;
   const ownLevel = () => { const p = player(); return p?.skills ? group.level(p, "Smithing") : null; };
@@ -77,8 +82,13 @@ export function mount(root) {
   const save = () => store.set(key(), st);
   function load(name) {
     account = name;
-    st = Object.assign({ level: null, commission: "avg", owned: [], repCoins: false, mixA: "mithril", mixB: "adamant", mixN: 10 }, store.get(key(), {}));
+    st = Object.assign({ level: null, goal: null, mistakes: 0, have: 0, commission: "avg", owned: [], repCoins: false, earn: 1_000_000, mixA: "mithril", mixB: "adamant", mixN: 10 }, store.get(key(), {}));
   }
+  const goal = () => Math.max(level() + 1, Math.min(99, st.goal ?? level() + 5));
+  // Smithing XP now: the account's own XP, or the start of the level you typed.
+  const xpNow = () => { const p = player(); return st.level == null && p?.skills ? group.xp(p, "Smithing") : xpForLevel(level()); };
+  /** Sword quality: metal score + mould score, minus 10 for every mistake. */
+  const qual = (score, mould) => Math.max(0, score + mould - 10 * (st.mistakes || 0));
 
   const ownedMoulds = () => GF.moulds.filter(m => m.cost === 0 || (st.owned.includes(m.name) && m.level <= level()));
   const uniformPieces = () => UNIFORM.filter(n => st.owned.includes(n)).length;
@@ -96,8 +106,16 @@ export function mount(root) {
     return GF.metals.map(m => {
       const opts = [{ name: m.bar, bars: 1 }, ...Object.entries(GF.equipment).map(([k, bars]) => ({ name: `${m.item} ${k}`, bars }))]
         .map(o => {
-          const id = prices.idOf(o.name), p = id != null ? prices.price(id, "buy").p : null;
-          return { ...o, id, price: p, per: p != null ? p / o.bars : null, vol: id != null ? prices.item(id).vol : 0, unlocked: unlocks.hasName(o.name) };
+          const id = prices.idOf(o.name), pr = id != null ? prices.price(id, "buy") : { p: null };
+          const info = id != null ? prices.item(id) : {};
+          let p = pr.p, unsure = null;
+          // Last hour's average far from the latest trade (a few odd trades can drag it to 1 gp): use the higher one.
+          if (p != null && !pr.own) {
+            const l = prices.latest(id), lp = l.high ?? l.low;
+            if (lp && (p < lp / 2 || p > lp * 2)) { unsure = `Last hour's average (${gp(p)}) and the latest trade (${gp(lp)}) are far apart: using the higher one.`; p = Math.max(p, lp); }
+            else if (o.name !== m.bar && info.vol < 10) unsure = `Only ${info.vol} traded in the last hour: the price may not hold.`;
+          }
+          return { ...o, id, price: p, per: p != null ? p / o.bars : null, vol: info.vol || 0, limit: info.limit || null, unsure, unlocked: unlocks.hasName(o.name) };
         })
         // Equipment nobody traded in the last hour has no price you can count on (and you couldn't buy 28 bars' worth).
         .filter(o => o.per != null && (o.name === m.bar || o.vol > 0));
@@ -117,11 +135,14 @@ export function mount(root) {
     const make = parts => {
       const score = parts.length === 1 ? metalScore(parts[0].m.tier, FULL) : metalScore(parts[0].m.tier, parts[0].n, parts[1].m.tier, parts[1].n);
       const tier = tierOf(score);
-      const qs = scores.map(s => score + s);
+      const qs = scores.map(s => qual(score, s));
       const xp = avg(qs.map(swordXp)), rep = avg(qs);
       const cost = parts.reduce((s, p) => s + p.n * srcOf(p.m, kind, open).per, 0);
       const locked = !open && parts.some(p => srcOf(p.m, kind, false) !== srcOf(p.m, kind, true));   // needs a source nobody has unlocked
-      return { parts, score, tier, xp, rep, coins: 2 * xp, cost, locked };
+      // Swords the GE buy limits allow every 4 hours (per account).
+      const limit = Math.min(...parts.map(p => { const s = srcOf(p.m, kind, open); return s.limit ? Math.floor(s.limit / Math.ceil(p.n / s.bars)) : Infinity; }));
+      const unsure = parts.some(p => srcOf(p.m, kind, open).unsure);
+      return { parts, score, tier, xp, rep, coins: 2 * xp, cost, locked, limit, unsure };
     };
     for (const m of usable) out.push(make([{ m, n: FULL }]));
     for (let i = 0; i < usable.length; i++) for (let j = i + 1; j < usable.length; j++)
@@ -131,6 +152,12 @@ export function mount(root) {
   const net = (x, rv) => x.cost - x.coins - (st.repCoins && rv ? x.rep * rv : 0);
   const gpxp = (x, rv) => net(x, rv) / x.xp;
   const perHour = x => x.tier.perHour * (1 + PER_PIECE * uniformPieces());
+  // XP per hour once you count the time to earn what a sword costs at your money maker (a profit saves time,
+  // but never more than 90% of the hour). The "Optimal" mix is the one where this is highest.
+  const effXp = (x, rv) => {
+    const play = 1 / perHour(x), earn = Math.max(1, st.earn || 0);
+    return x.xp / Math.max(0.1 * play, play + net(x, rv) / earn);
+  };
 
   // Per difficulty: the highest metal score you can reach, then the cheapest mix (per XP) within 2 points of it.
   function bestPerTier(mixes, rv) {
@@ -143,7 +170,8 @@ export function mount(root) {
   }
 
   const mixName = x => x.parts.map(p => `${p.n} ${esc(p.m.name.toLowerCase())}`).join(" + ");
-  const srcName = (m, s) => s.name === m.bar ? esc(s.name) : `${esc(s.name)} <span class="muted">(${s.bars} bar${s.bars > 1 ? "s" : ""})</span>`;
+  const srcName = (m, s) => (s.name === m.bar ? esc(s.name) : `${esc(s.name)} <span class="muted">(${s.bars} bar${s.bars > 1 ? "s" : ""})</span>`)
+    + (s.unsure ? ` <span class="pill warn" title="${esc(s.unsure)}">Price unsure</span>` : "");
   const shopping = (x, kind, open) => x.parts.map(p => {
     const s = srcOf(p.m, kind, open);
     const qty = Math.ceil(p.n / s.bars), waste = qty * s.bars - p.n;
@@ -161,6 +189,39 @@ export function mount(root) {
     chips.push(`<span class="chip">Moulds: ${ownedMoulds().filter(m => m.cost).length} bought</span>`);
     chips.push(`<span class="chip">Smiths' Uniform: ${uniformPieces()}/${UNIFORM.length}</span>`);
     $('[data-f="status"]').innerHTML = chips.join("");
+  }
+
+  // Highest metal score someone at this level can reach with what the group has unlocked.
+  function bestScoreAt(lv, src) {
+    const ok = src.filter(m => m.level <= lv && m.open);
+    let best = 0;
+    for (const a of ok) {
+      best = Math.max(best, metalScore(a.tier, FULL));
+      for (const b of ok) if (a !== b) for (let n = 1; n < FULL; n++) best = Math.max(best, metalScore(a.tier, FULL - n, b.tier, n));
+    }
+    return best;
+  }
+
+  function renderGroup(src) {
+    const el = $('[data-f="group"]');
+    const players = group.all().filter(p => p.skills);
+    if (!players.length) { el.innerHTML = ""; return; }
+    const rows = players.map(p => {
+      const lv = group.level(p, "Smithing"), q = group.questDone(p, GF.quest), score = src ? bestScoreAt(lv, src) : null;
+      const can = q === true && lv >= GF.minLevel;
+      const metals = GF.metals.filter(m => m.level <= lv).map(m => m.name);
+      return { p, lv, q, score, can, metals };
+    }).sort((a, b) => b.lv - a.lv);
+    el.innerHTML = `
+      <details${st.groupOpen ? " open" : ""} data-f="groupd"><summary><b>The group at the foundry</b> <span class="muted">${rows.filter(r => r.can).length} of ${rows.length} can go now</span></summary>
+      <div class="board" style="margin-top:8px"><table><thead><tr><th>Player</th><th class="r">Smithing</th><th>${esc(GF.quest)}</th><th>Metals they can add</th><th class="r">Best metal score</th><th></th></tr></thead><tbody>
+      ${rows.map(r => `<tr class="${r.can ? "" : "locked"}">
+        <td>${esc(r.p.name)}</td><td class="r num${r.lv < GF.minLevel ? " neg" : ""}">${r.lv}</td>
+        <td>${r.q === true ? `<span class="pill good">Done</span>` : r.q === false ? `<span class="pill bad">Not done</span>` : `<span class="muted">Unknown</span>`}</td>
+        <td>${r.metals.map(esc).join(", ")}</td><td class="r num">${r.score ?? "–"}</td>
+        <td><button type="button" class="btn small" data-acct="${esc(r.p.name)}">Show</button></td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="fine">Everyone needs ${esc(GF.quest)} (which needs ${GF.minLevel} Smithing) to get in. Best metal score uses only bars and items the group has unlocked. "Show" opens the page for that player.</p></details>`;
   }
 
   function renderSources(src) {
@@ -187,31 +248,45 @@ export function mount(root) {
     bars: { title: "What to put in the crucible: bars", what: "Buying the bars themselves." }
   };
   function renderMixes(src, scores, rv, kind) {
-    const best = bestPerTier(allMixes(src, scores, kind, true), rv);
+    const all = allMixes(src, scores, kind, true), best = bestPerTier(all, rv);
     const ideal = bestPerTier(allMixes(src, scores, kind, false), rv);
     const el = $(`[data-f="mixes-${kind}"]`);
     if (!best.length) { el.innerHTML = `<h2 class="pagetitle small">${KINDS[kind].title}</h2><p class="muted">No ${kind === "bars" ? "bar" : "smithed item"} of a metal you can use is unlocked (or traded) yet.</p>`; return null; }
     const fastest = best.reduce((a, b) => (perHour(b) * b.xp > perHour(a) * a.xp ? b : a));
     const cheapest = best.reduce((a, b) => (gpxp(b, rv) < gpxp(a, rv) ? b : a));
-    const ms = avg(scores);
+    // Optimal can be any mix, also one that isn't the best of its difficulty: then it gets its own row.
+    const optimal = all.reduce((a, b) => (effXp(b, rv) > effXp(a, rv) ? b : a));
+    if (!best.includes(optimal)) { best.push(optimal); best.sort((a, b) => a.score - b.score || gpxp(a, rv) - gpxp(b, rv)); }
+    const ms = avg(scores), need = Math.max(0, xpForLevel(goal()) - xpNow());
+    const toGoal = x => {
+      const swords = Math.ceil(need / x.xp), hours = swords / perHour(x), money = swords * net(x, rv);
+      return need ? `${nf.format(swords)} swords<div class="sub2">${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h · ${short(Math.abs(money))} ${money <= 0 ? "profit" : "cost"}</div>` : `<span class="muted">Reached</span>`;
+    };
+    const limitCell = x => {
+      const short4h = x.limit < perHour(x) * 4;
+      return `<td class="r num${short4h ? " neg" : ""}"${short4h ? ` title="The GE buy limit runs out before 4 hours of play (${Math.round(perHour(x) * 4)} swords)"` : ""}>${isFinite(x.limit) ? nf.format(x.limit) : "–"}</td>`;
+    };
     const row = (x, open, tag) => `<tr class="${open ? "" : "locked"}">
       <td><b>${mixName(x)}</b> ${tag || ""}<div class="sub2">${shopping(x, kind, open)}</div></td>
       <td class="r num">${x.score}</td><td class="r num">${x.tier.sections} <span class="muted">${esc(x.tier.name.toLowerCase())}</span></td>
       <td class="r num">${gp(x.cost)}</td><td class="r num simple-hide">${gp(x.coins)}</td>
       <td class="r num">${nf.format(Math.round(x.xp))}</td><td class="r num">${nf.format(Math.round(x.rep))}</td>
       <td class="r num simple-hide">${short(perHour(x) * x.xp)}</td>
-      <td class="r num ${gpxp(x, rv) <= 0 ? "pos" : "neg"}">${gpxp(x, rv).toFixed(1)}</td></tr>`;
+      <td class="r num">${short(effXp(x, rv))}</td>
+      <td class="r num ${gpxp(x, rv) <= 0 ? "pos" : "neg"}">${gpxp(x, rv).toFixed(1)}</td>
+      ${limitCell(x)}<td class="r num">${toGoal(x)}</td></tr>`;
     // Mixes that would be better with locked metal: a higher score in a difficulty, or cheaper per XP.
     const better = ideal.filter(x => x.locked && !best.some(b => b.tier === x.tier && b.score >= x.score && gpxp(b, rv) <= gpxp(x, rv) + 0.05));
     el.innerHTML = `
       <div class="sechead"><h2 class="pagetitle small">${KINDS[kind].title}</h2></div>
-      <p class="fine">${KINDS[kind].what} The best mix for each difficulty you can use at Smithing ${level()}: the highest metal score, or the cheapest per XP when that's within 2 points of it. More metal score means more XP, coins and reputation per sword, but more sections to refine (fewer swords an hour). Mould score: ${st.commission === "avg" ? `${ms.toFixed(1)} on average over Kovac's 12 commissions` : `${ms} for ${esc(st.commission)}`} with your moulds. ${ui.t("GP / XP", "Coins per XP")} counts the coins Kovac pays back${st.repCoins ? " and the reputation at the grog price" : ""}; green is profit.</p>
-      <div class="board"><table><thead><tr><th>Mix (28 bars)</th><th class="r">Metal score</th><th class="r">Sections</th><th class="r">Cost</th><th class="r simple-hide">Coins back</th><th class="r">XP / sword</th><th class="r">Rep / sword</th><th class="r simple-hide">XP / hr</th><th class="r">${ui.t("GP / XP", "Coins per XP")}</th></tr></thead><tbody>
-        ${best.map(x => row(x, true, [x === fastest ? `<span class="pill good">Most XP</span>` : "", x === cheapest ? `<span class="pill warn">Cheapest XP</span>` : ""].join(" "))).join("")}
-        ${better.length ? `<tr><td colspan="9" class="muted"><b>Better, once the group unlocks it</b></td></tr>${better.map(x => row(x, false, `<span class="pill bad">Locked</span>`)).join("")}` : ""}
+      <p class="fine">${KINDS[kind].what} The best mix for each difficulty you can use at Smithing ${level()}: the highest metal score, or the cheapest per XP when that's within 2 points of it. More metal score means more XP, coins and reputation per sword, but more sections to refine (fewer swords an hour). Mould score: ${st.commission === "avg" ? `${ms.toFixed(1)} on average over Kovac's 12 commissions` : `${ms} for ${esc(st.commission)}`} with your moulds. ${ui.t("GP / XP", "Coins per XP")} counts the coins Kovac pays back${st.repCoins ? " and the reputation at the grog price" : ""}; green is profit. <b>Optimal</b> is the best mix of XP, coins and time: the most "effective XP / hr", which adds the time it takes to earn a sword's cost at ${short(Math.max(1, st.earn || 0))} gp an hour (your GP / hr above), or takes off the time its profit saves you.${st.mistakes ? ` Counting ${st.mistakes} mistake${st.mistakes > 1 ? "s" : ""} per sword (−${10 * st.mistakes} quality).` : ""} "Swords / 4 h" is what the GE buy limits let one account buy; red runs out within 4 hours of play. "To Smithing ${goal()}" counts the XP Kovac pays when you hand in a sword (the machines add a little more).</p>
+      <div class="board"><table><thead><tr><th>Mix (28 bars)</th><th class="r">Metal score</th><th class="r">Sections</th><th class="r">Cost</th><th class="r simple-hide">Coins back</th><th class="r">XP / sword</th><th class="r">Rep / sword</th><th class="r simple-hide">XP / hr</th><th class="r" title="XP per hour, counting the time it takes to earn the coins at your GP / hr">Effective XP / hr</th><th class="r">${ui.t("GP / XP", "Coins per XP")}</th><th class="r" title="Swords' worth you can buy every 4 hours with the GE buy limits">Swords / 4 h</th><th class="r">To Smithing ${goal()}</th></tr></thead><tbody>
+        ${best.map(x => row(x, true, [x === optimal ? `<span class="pill good">Optimal</span>` : "", x === fastest ? `<span class="pill">Most XP</span>` : "", x === cheapest ? `<span class="pill warn">Cheapest XP</span>` : ""].join(" "))).join("")}
+        ${better.length ? `<tr><td colspan="12" class="muted"><b>Better, once the group unlocks it</b></td></tr>${better.map(x => row(x, false, `<span class="pill bad">Locked</span>`)).join("")}` : ""}
       </tbody></table></div>
+      ${best.some(x => x.unsure) ? `<p class="fine"><span class="pill warn">Price unsure</span> means last hour's trades look odd for that item (hover it to see why): check the GE before you buy a lot.</p>` : ""}
       ${kind === "bars" ? `<p class="fine">Use two metals, never three: the metal you have least of counts for nothing. You can also mix items and bars of the same metal. Kovac's grog boosts Smithing by 4, enough to add a metal a few levels early (one boost can fill the crucible for two swords).</p>` : ""}`;
-    return fastest;
+    return optimal;
   }
 
   function renderTry(src) {
@@ -236,7 +311,7 @@ export function mount(root) {
     if (!a || !b || a === b || !parts.length) body = `<p class="muted">Pick two different metals.</p>`;
     else {
       const score = parts.length === 1 ? metalScore(parts[0].m.tier, FULL) : metalScore(parts[0].m.tier, parts[0].n, parts[1].m.tier, parts[1].n);
-      const tier = tierOf(score), qs = scores.map(s => score + s), xp = avg(qs.map(swordXp));
+      const tier = tierOf(score), qs = scores.map(s => qual(score, s)), xp = avg(qs.map(swordXp));
       const locked = parts.filter(p => !p.m.open), lowLevel = parts.filter(p => !p.m.canLevel);
       const cost = parts.reduce((s, p) => s + p.n * ((p.m.open || p.m.any)?.per ?? NaN), 0);
       const x = { score, tier, xp, rep: avg(qs), coins: 2 * xp, cost, parts };
@@ -256,7 +331,9 @@ export function mount(root) {
   // where it beats the moulds you'll already have). The rest is worth coins, ranked by coins per point.
   function renderShop(target, scores) {
     const lv = level(), metal = target ? target.score : 0;
-    const xpAt = owned => avg(scoresFor(owned).map(s => swordXp(metal + s)));
+    const xpAt = owned => avg(scoresFor(owned).map(s => swordXp(qual(metal, s))));
+    const repPer = target?.rep || 0, have = Math.max(0, st.have || 0);
+    const swordsFor = total => total <= have ? `<span class="pill good">Can buy now</span>` : repPer ? `${nf.format(Math.ceil((total - have) / repPer))}<div class="sub2">${((total - have) / repPer / perHour(target)).toFixed(1)} h</div>` : "–";
     let owned = ownedMoulds(), pieces = uniformPieces();
     const left = GF.moulds.filter(m => m.cost && !st.owned.includes(m.name));
     const usable = left.filter(m => m.level <= lv);
@@ -285,13 +362,15 @@ export function mount(root) {
       <td><a href="${wiki(it.name)}" target="_blank" rel="noopener">${esc(it.name)}</a>
         <div class="sub2">${it.kind === "mould" ? mouldInfo(it.m) : "Smiths' Uniform: bonus progress on the preform (more swords an hour), and faster smithing at an anvil"}</div></td>
       <td class="r num">${nf.format(it.cost)}</td><td class="r num">${it.skip ? "–" : nf.format(it.total)}</td>
+      <td class="r num">${it.skip ? "–" : swordsFor(it.total)}</td>
       <td class="r num">${it.skip ? `<span class="muted">Not needed</span>` : `+${(it.gain * 100).toFixed(1)}%`}</td>
       <td class="r num simple-hide">${it.skip ? "–" : (it.gain * 100 / it.cost * 1000).toFixed(2)}</td></tr>`;
     const firstUniform = order.findIndex(x => x.kind === "uniform");
     $('[data-f="shop"]').innerHTML = `
       <div class="sechead"><h2 class="pagetitle small">What to buy first with reputation</h2></div>
-      <p class="fine">Moulds raise the quality of every sword, the Smiths' Uniform lets you make more swords an hour (about ${Math.round(PER_PIECE * 100)}% more XP per piece, ${Math.round(GF.uniformBonus * 100)}% with the full set). Both are ranked by how much more XP an hour they give per reputation point, for ${target ? `the "Most XP" mix (${mixName(target)})` : "your mix"} and ${st.commission === "avg" ? "Kovac's random commissions" : esc(st.commission)}. After each buy the next best is picked again, so a mould drops down once a better one covers its commissions. Tick what ${account ? esc(account) + " has" : "you have"} bought; it's kept in this browser.</p>
-      ${order.length ? `<div class="board"><table><thead><tr><th>Bought</th><th class="r">#</th><th>Reward</th><th class="r">Rep</th><th class="r">Rep so far</th><th class="r">More XP / hr</th><th class="r simple-hide">% per 1,000 rep</th></tr></thead><tbody>
+      <p class="fine">Moulds raise the quality of every sword, the Smiths' Uniform lets you make more swords an hour (about ${Math.round(PER_PIECE * 100)}% more XP per piece, ${Math.round(GF.uniformBonus * 100)}% with the full set). Both are ranked by how much more XP an hour they give per reputation point, for ${target ? `the "Optimal" bar mix (${mixName(target)})` : "your mix"} and ${st.commission === "avg" ? "Kovac's random commissions" : esc(st.commission)}. After each buy the next best is picked again, so a mould drops down once a better one covers its commissions. Tick what ${account ? esc(account) + " has" : "you have"} bought; it's kept in this browser. "Swords to go" counts from the reputation you have now, at ${nf.format(Math.round(repPer))} reputation per sword.</p>
+      <form class="toolbar" onsubmit="return false"><div class="field"><label for="f-have">Reputation you have</label><input id="f-have" type="number" min="0" step="1" inputmode="numeric" value="${have}"></div></form>
+      ${order.length ? `<div class="board"><table><thead><tr><th>Bought</th><th class="r">#</th><th>Reward</th><th class="r">Rep</th><th class="r">Rep so far</th><th class="r">Swords to go</th><th class="r">More XP / hr</th><th class="r simple-hide">% per 1,000 rep</th></tr></thead><tbody>
         ${order.map(rowFor).join("")}
       </tbody></table></div>` : `<p class="muted">You have every mould you can use at Smithing ${lv} and the whole uniform.</p>`}
       ${firstUniform > 0 ? `<p class="fine">Like the wiki says: the first few moulds are worth the most, then the uniform beats the rest of the moulds. The uniform pieces all do the same, so the cheaper ones come first.</p>` : ""}
@@ -343,9 +422,13 @@ export function mount(root) {
     commSel.innerHTML = `<option value="avg">Any (average)</option>` + GF.commissions.map(c => `<option>${c.join(" ")}</option>`).join("");
     commSel.value = st.commission;
     repIn.checked = !!st.repCoins;
+    earnIn.value = st.earn ?? 1_000_000;
+    misIn.value = st.mistakes || 0;
+    goalIn.value = goal();
     renderStatus();
-    if (!prices.ready()) { $('[data-f="mixes-items"]').innerHTML = `<p class="muted">Loading prices…</p>`; return; }
+    if (!prices.ready()) { renderGroup(null); $('[data-f="mixes-items"]').innerHTML = `<p class="muted">Loading prices…</p>`; return; }
     const src = sources(), scores = scoresFor(ownedMoulds()), rv = repValue();
+    renderGroup(src);
     renderSources(src);
     const fromItems = renderMixes(src, scores, rv, "items"), fromBars = renderMixes(src, scores, rv, "bars");
     const target = fromBars || fromItems;
@@ -363,11 +446,19 @@ export function mount(root) {
   });
   commSel.addEventListener("change", () => { st.commission = commSel.value; save(); render(); });
   repIn.addEventListener("change", () => { st.repCoins = repIn.checked; save(); render(); });
+  earnIn.addEventListener("change", () => { st.earn = Math.max(0, parseInt(earnIn.value, 10) || 0) || 1_000_000; save(); render(); });
+  misIn.addEventListener("change", () => { st.mistakes = Math.max(0, Math.min(10, parseInt(misIn.value, 10) || 0)); save(); render(); });
+  goalIn.addEventListener("change", () => {
+    const v = parseInt(goalIn.value, 10);
+    st.goal = !goalIn.value || !v ? null : Math.max(2, Math.min(99, v));   // empty: 5 levels up
+    save(); render();
+  });
   root.addEventListener("change", e => {
     const t = e.target;
     if (t.dataset.own) st.owned = t.checked ? [...new Set([...st.owned, t.dataset.own])] : st.owned.filter(n => n !== t.dataset.own);
     else if (t.id === "f-a") st.mixA = t.value;
     else if (t.id === "f-b") st.mixB = t.value;
+    else if (t.id === "f-have") st.have = Math.max(0, parseInt(t.value, 10) || 0);
     else return;
     save(); render();
   });
@@ -376,7 +467,18 @@ export function mount(root) {
     st.mixN = +e.target.value; save();
     fillTry(sources(), scoresFor(ownedMoulds()), repValue());
   });
-  root.addEventListener("toggle", e => { if (e.target.matches('[data-f="tryd"]')) st.tryOpen = e.target.open; }, true);
+  root.addEventListener("toggle", e => {
+    if (e.target.matches('[data-f="tryd"]')) st.tryOpen = e.target.open;
+    if (e.target.matches('[data-f="groupd"]')) st.groupOpen = e.target.open;
+  }, true);
+  root.addEventListener("click", e => {
+    const name = e.target.closest("button[data-acct]")?.dataset.acct;
+    if (!name) return;
+    const keep = { tryOpen: st.tryOpen, groupOpen: st.groupOpen };
+    load(PLAYERS.find(n => n.toLowerCase() === name.toLowerCase()) || name);
+    Object.assign(st, keep);
+    render();
+  });
 
   const pick = () => PLAYERS.find(n => n.toLowerCase() === (me.get() || "").toLowerCase()) || PLAYERS[0] || "";
   load(pick());

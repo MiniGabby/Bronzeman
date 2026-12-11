@@ -6,7 +6,10 @@ export default [
     date: "2026-12-11", title: "Smithing: a Giants' Foundry guide", link: "#/foundry",
     items: [
       "New page under Smithing (the link is at the top of the Smithing guide): which bars to put in Kovac's crucible. For each difficulty it shows the best mix of two metals you can use at your level, what it costs at live GE prices, and the XP, coins and reputation per sword. Only metals the group has unlocked are used. There are two tables: one for melting down smithed items (like mithril scimitars or adamant battleaxes, often cheaper per bar) and one for buying the bars.",
-      "Below it: what to buy first with your reputation. Moulds and Smiths' Uniform pieces are ranked by how much more XP an hour they give per reputation point; tick what you've bought and the list updates. The rest of the shop (grog, ore packs, catalysts) is ranked by coins per point."
+      "Below it: what to buy first with your reputation. Moulds and Smiths' Uniform pieces are ranked by how much more XP an hour they give per reputation point; tick what you've bought and the list updates. The rest of the shop (grog, ore packs, catalysts) is ranked by coins per point.",
+      "Per mix you also see how many swords' worth the GE buy limits let you buy every 4 hours (smithed items run out fast), and how many swords, hours and coins it takes to reach your goal level. Fill in how many mistakes you usually make, and your reputation, to see how many swords you still need for each reward.",
+      "Prices that look odd (last hour's average far from the latest trade) are marked \"Price unsure\", and the higher price is used. \"The group at the foundry\" shows who has Sleeping Giants, everyone's Smithing level and the best metal score they can reach.",
+      "Each crucible table marks an Optimal mix: the best mix of XP, coins and time. It counts the time it would take to earn what a sword costs at your own money maker (fill in \"Your GP / hr\", 1M by default), and the reward order now uses that mix."
     ]
   },
   {

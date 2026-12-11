@@ -65,6 +65,9 @@ export const idOf = name => (name && state.byName ? state.byName[String(name).to
 /** Item id for a method's input/output entry: { id } or { name }. */
 export const resolve = x => x.id ?? idOf(x.name);
 
+/** The latest instant trades of an item ({ high, low, highTime, lowTime }), not averaged. */
+export const latest = id => state.latest[id] || {};
+
 /** Every item id the price API knows. */
 export const allIds = () => Object.keys(state.mapping || {}).map(Number);
 
