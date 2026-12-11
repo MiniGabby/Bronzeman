@@ -60,6 +60,7 @@ export function mount(root) {
       <div class="field"><label for="f-mis">Mistakes per sword</label><input id="f-mis" type="number" min="0" max="10" step="1" inputmode="numeric"></div>
       <div class="field"><label for="f-goal">Goal level</label><input id="f-goal" type="number" min="2" max="99" inputmode="numeric"></div>
       <div class="field"><label for="f-earn" title="What you make an hour with a money maker. The Optimal mix counts the time it would take to earn the coins a sword costs.">Your GP / hr</label><input id="f-earn" type="number" min="0" step="100000" inputmode="numeric"></div>
+      <div class="field"><label for="f-vol" title="Smithed items traded less often than this in the last hour are left out. Bars always count.">Min trades / hr</label><input id="f-vol" type="number" min="0" step="10" inputmode="numeric"></div>
       <label class="check"><input type="checkbox" id="f-rep"> Count reputation as coins</label>
     </form>
     <div class="chips" data-f="status"></div>
@@ -73,7 +74,7 @@ export function mount(root) {
     <p class="fine">Game data from the wiki's <a href="${wiki("Giants' Foundry")}" target="_blank" rel="noopener">Giants' Foundry</a>, <a href="${wiki("Giants' Foundry/Strategies")}" target="_blank" rel="noopener">strategy guide</a> and <a href="${wiki("Giants' Foundry Reward Shop")}" target="_blank" rel="noopener">reward shop</a> pages. Sword quality = metal score + mould score, minus 10 for every mistake; XP, coins (twice the XP) and reputation (equal to the quality) all follow from it. Swords per hour are the wiki's estimates for steady, active play without the Smiths' Uniform.</p>`;
 
   const $ = s => root.querySelector(s);
-  const playerSel = $("#f-player"), lvlIn = $("#f-level"), commSel = $("#f-comm"), repIn = $("#f-rep"), earnIn = $("#f-earn"), misIn = $("#f-mis"), goalIn = $("#f-goal");
+  const playerSel = $("#f-player"), lvlIn = $("#f-level"), commSel = $("#f-comm"), repIn = $("#f-rep"), earnIn = $("#f-earn"), volIn = $("#f-vol"), misIn = $("#f-mis"), goalIn = $("#f-goal");
 
   const player = () => account ? group.all().find(p => p.name.toLowerCase() === account.toLowerCase()) : null;
   const ownLevel = () => { const p = player(); return p?.skills ? group.level(p, "Smithing") : null; };
@@ -82,7 +83,7 @@ export function mount(root) {
   const save = () => store.set(key(), st);
   function load(name) {
     account = name;
-    st = Object.assign({ level: null, goal: null, mistakes: 0, have: 0, commission: "avg", owned: [], repCoins: false, earn: 1_000_000, mixA: "mithril", mixB: "adamant", mixN: 10 }, store.get(key(), {}));
+    st = Object.assign({ level: null, goal: null, mistakes: 0, have: 0, commission: "avg", owned: [], repCoins: false, earn: 1_000_000, minVol: 10, mixA: "mithril", mixB: "adamant", mixN: 10 }, store.get(key(), {}));
   }
   const goal = () => Math.max(level() + 1, Math.min(99, st.goal ?? level() + 5));
   // Smithing XP now: the account's own XP, or the start of the level you typed.
@@ -112,13 +113,17 @@ export function mount(root) {
           // Last hour's average far from the latest trade (a few odd trades can drag it to 1 gp): use the higher one.
           if (p != null && !pr.own) {
             const l = prices.latest(id), lp = l.high ?? l.low;
-            if (lp && (p < lp / 2 || p > lp * 2)) { unsure = `Last hour's average (${gp(p)}) and the latest trade (${gp(lp)}) are far apart: using the higher one.`; p = Math.max(p, lp); }
+            // Highest of the recent prices (average and latest, buy and sell side): a buy price far below it is an old or odd trade.
+            const ref = Math.max(...[info.high, info.low, l.high, l.low].filter(v => v > 0));
+            if (lp && p > lp * 2) { unsure = `Last hour's average (${gp(p)}) is far above the latest trade (${gp(lp)}): using the average.`; }
+            else if (ref > 0 && p < ref / 2) { unsure = `The buy price (${gp(p)}) is far below other recent trades (up to ${gp(ref)}), probably an old or odd trade: using ${gp(ref)}.`; p = ref; }
             else if (o.name !== m.bar && info.vol < 10) unsure = `Only ${info.vol} traded in the last hour: the price may not hold.`;
           }
           return { ...o, id, price: p, per: p != null ? p / o.bars : null, vol: info.vol || 0, limit: info.limit || null, unsure, unlocked: unlocks.hasName(o.name) };
         })
-        // Equipment nobody traded in the last hour has no price you can count on (and you couldn't buy 28 bars' worth).
-        .filter(o => o.per != null && (o.name === m.bar || o.vol > 0));
+        // Equipment that hardly trades has no price you can count on (and you couldn't buy 28 bars' worth):
+        // leave out what traded less than "Min trades / hr" in the last hour (at least once). Bars always count.
+        .filter(o => o.per != null && (o.name === m.bar || o.vol >= Math.max(1, st.minVol ?? 10)));
       const byPer = (a, b) => a.per - b.per;
       const cheapest = list => ({ open: list.filter(o => o.unlocked !== false).sort(byPer)[0] || null, any: [...list].sort(byPer)[0] || null });
       const barSrc = opts.find(o => o.name === m.bar) || null;
@@ -227,14 +232,14 @@ export function mount(root) {
   function renderSources(src) {
     $('[data-f="sources"]').innerHTML = `
       <div class="sechead"><h2 class="pagetitle small">Cheapest metal per bar</h2></div>
-      <p class="fine">Smithed equipment counts as one bar less than it takes to smith (a platebody is 4 bars), so it's sometimes cheaper than the bars. Only what the group has unlocked is used; a red item is cheaper but still locked.</p>
+      <p class="fine">Smithed equipment counts as one bar less than it takes to smith (a platebody is 4 bars), so it's sometimes cheaper than the bars. Only what the group has unlocked is used; a red item is cheaper but still locked. Items traded less than ${nf.format(Math.max(1, st.minVol ?? 10))} time${(st.minVol ?? 10) > 1 ? "s" : ""} in the last hour are left out ("Min trades / hr" above).</p>
       <div class="board"><table><thead><tr><th>Metal</th><th class="r">Level</th><th>Cheapest smithed item</th><th class="r">Per bar</th><th class="simple-hide">Cheaper but locked</th><th class="r">Bar price</th><th>Bar unlocked</th></tr></thead><tbody>
       ${src.map(m => {
         const it = m.items, cheaperLocked = it.any && it.any !== it.open && (!it.open || it.any.per < it.open.per) ? it.any : null;
         return `<tr class="${m.canLevel && m.open ? "" : "locked"}">
           <td><a href="${wiki(m.bar)}" target="_blank" rel="noopener">${esc(m.name)}</a></td>
           <td class="r num${m.canLevel ? "" : " neg"}">${m.level}</td>
-          <td>${it.open ? srcName(m, it.open) : `<span class="neg">Nothing unlocked</span>`}</td>
+          <td>${it.open ? srcName(m, it.open) : `<span class="neg">Nothing unlocked or traded enough</span>`}</td>
           <td class="r num">${it.open ? gp(it.open.per) : "–"}</td>
           <td class="simple-hide">${cheaperLocked ? `<span class="neg">${srcName(m, cheaperLocked)}</span> ${gp(cheaperLocked.per)}` : `<span class="muted">–</span>`}</td>
           <td class="r num">${m.barSrc ? gp(m.barSrc.per) : "–"}</td>
@@ -423,6 +428,7 @@ export function mount(root) {
     commSel.value = st.commission;
     repIn.checked = !!st.repCoins;
     earnIn.value = st.earn ?? 1_000_000;
+    volIn.value = st.minVol ?? 10;
     misIn.value = st.mistakes || 0;
     goalIn.value = goal();
     renderStatus();
@@ -446,6 +452,7 @@ export function mount(root) {
   });
   commSel.addEventListener("change", () => { st.commission = commSel.value; save(); render(); });
   repIn.addEventListener("change", () => { st.repCoins = repIn.checked; save(); render(); });
+  volIn.addEventListener("change", () => { st.minVol = Math.max(1, parseInt(volIn.value, 10) || 1); save(); render(); });
   earnIn.addEventListener("change", () => { st.earn = Math.max(0, parseInt(earnIn.value, 10) || 0) || 1_000_000; save(); render(); });
   misIn.addEventListener("change", () => { st.mistakes = Math.max(0, Math.min(10, parseInt(misIn.value, 10) || 0)); save(); render(); });
   goalIn.addEventListener("change", () => {
