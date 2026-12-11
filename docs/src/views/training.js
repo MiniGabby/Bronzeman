@@ -81,6 +81,7 @@ function mountSkill(root, skill) {
     <nav class="crumb"><a href="#/training">All skills</a> / ${esc(skill.name)}</nav>
     <h2 class="pagetitle">${esc(skill.name)} training</h2>
     ${skill.key === "sailing" ? `<p class="lead"><a href="#/boats"><b>Boat upgrades →</b></a> Keep track of what's built on each of your boats, and what materials the next upgrades need.</p>` : ""}
+    ${skill.key === "smithing" ? `<p class="lead"><a href="#/foundry"><b>Giants' Foundry →</b></a> The cheapest bars to melt for a good sword, with live prices, and what to buy first with your reputation.</p>` : ""}
     <form class="toolbar" data-f="form">
       <div class="field"><label for="t-player">Player</label>
         <select id="t-player"><option value="">Custom level</option></select></div>

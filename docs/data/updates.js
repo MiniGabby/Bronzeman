@@ -3,6 +3,13 @@
 // what changed in plain words, and optionally a link to the page ("#/merch").
 export default [
   {
+    date: "2026-12-11", title: "Smithing: a Giants' Foundry guide", link: "#/foundry",
+    items: [
+      "New page under Smithing (the link is at the top of the Smithing guide): which bars to put in Kovac's crucible. For each difficulty it shows the best mix of two metals you can use at your level, what it costs at live GE prices, and the XP, coins and reputation per sword. Only metals the group has unlocked are used. There are two tables: one for melting down smithed items (like mithril scimitars or adamant battleaxes, often cheaper per bar) and one for buying the bars.",
+      "Below it: what to buy first with your reputation. Moulds and Smiths' Uniform pieces are ranked by how much more XP an hour they give per reputation point; tick what you've bought and the list updates. The rest of the shop (grog, ore packs, catalysts) is ranked by coins per point."
+    ]
+  },
+  {
     date: "2026-11-15", title: "Merching: what to buy right now, in four lines", link: "#/merch",
     items: [
       "Above the list there's now a short summary of four flips: how many to buy, at what price, how long you have to get it bought, when and for how much to sell, and the profit after GE tax.",
