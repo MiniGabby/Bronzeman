@@ -281,9 +281,12 @@ export function mount(root) {
     const optimal = all.reduce((a, b) => (effXp(b, rv) > effXp(a, rv) ? b : a));
     if (!best.includes(optimal)) { best.push(optimal); best.sort((a, b) => a.score - b.score || gpxp(a, rv) - gpxp(b, rv)); }
     const ms = avg(scores), need = Math.max(0, xpForLevel(goal()) - xpNow());
-    const toGoal = x => {
+    const toGoal = (x, open) => {
       const swords = Math.ceil(need / x.xp), hours = swords / perHour(x), money = swords * net(x, rv);
-      return need ? `${nf.format(swords)} swords<div class="sub2">${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h · ${short(Math.abs(money))} ${money <= 0 ? "profit" : "cost"}</div>` : `<span class="muted">Reached</span>`;
+      if (!need) return `<span class="muted">Reached</span>`;
+      // What to buy for all those swords: per sword the same as the shopping list in the first column.
+      const buy = x.parts.map(p => { const src = srcOf(p.m, kind, open); return `${nf.format(Math.ceil(p.n / src.bars) * swords)} × ${esc(src.name)}`; }).join("<br>");
+      return `${nf.format(swords)} swords<div class="sub2">${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h · ${short(Math.abs(money))} ${money <= 0 ? "profit" : "cost"}</div><div class="sub2 buy">Buy ${buy}</div>`;
     };
     const limitCell = x => {
       const short4h = x.limit < perHour(x) * 4;
@@ -297,12 +300,12 @@ export function mount(root) {
       <td class="r num simple-hide">${short(perHour(x) * x.xp)}</td>
       <td class="r num">${short(effXp(x, rv))}</td>
       <td class="r num ${gpxp(x, rv) <= 0 ? "pos" : "neg"}">${gpxp(x, rv).toFixed(1)}</td>
-      ${limitCell(x)}<td class="r num">${toGoal(x)}</td></tr>`;
+      ${limitCell(x)}<td class="r num">${toGoal(x, open)}</td></tr>`;
     // Mixes that would be better with locked metal: a higher score in a difficulty, or cheaper per XP.
     const better = ideal.filter(x => x.locked && !best.some(b => b.tier === x.tier && b.score >= x.score && gpxp(b, rv) <= gpxp(x, rv) + 0.05));
     el.innerHTML = `
       <div class="sechead"><h2 class="pagetitle small">${KINDS[kind].title}</h2></div>
-      <p class="fine">${KINDS[kind].what} The best mix for each difficulty you can use at Smithing ${level()}: the highest metal score, or the cheapest per XP when that's within 2 points of it. More metal score means more XP, coins and reputation per sword, but more sections to refine (fewer swords an hour). Mould score: ${st.commission === "avg" ? `${ms.toFixed(1)} on average over Kovac's 12 commissions` : `${ms} for ${esc(st.commission)}`} with your moulds. ${ui.t("GP / XP", "Coins per XP")} counts the coins Kovac pays back${st.repCoins ? " and the reputation at the grog price" : ""}; green is profit. <b>Optimal</b> is the best mix of XP, coins and time: the most "effective XP / hr", which adds the time it takes to earn a sword's cost at ${short(Math.max(1, st.earn || 0))} gp an hour (your GP / hr above), or takes off the time its profit saves you.${st.mistakes ? ` Counting ${st.mistakes} mistake${st.mistakes > 1 ? "s" : ""} per sword (−${10 * st.mistakes} quality).` : ""} "Swords / 4 h" is what the GE buy limits let one account buy; red runs out within 4 hours of play. "To Smithing ${goal()}" counts the XP Kovac pays when you hand in a sword (the machines add a little more).</p>
+      <p class="fine">${KINDS[kind].what} The best mix for each difficulty you can use at Smithing ${level()}: the highest metal score, or the cheapest per XP when that's within 2 points of it. More metal score means more XP, coins and reputation per sword, but more sections to refine (fewer swords an hour). Mould score: ${st.commission === "avg" ? `${ms.toFixed(1)} on average over Kovac's 12 commissions` : `${ms} for ${esc(st.commission)}`} with your moulds. ${ui.t("GP / XP", "Coins per XP")} counts the coins Kovac pays back${st.repCoins ? " and the reputation at the grog price" : ""}; green is profit. <b>Optimal</b> is the best mix of XP, coins and time: the most "effective XP / hr", which adds the time it takes to earn a sword's cost at ${short(Math.max(1, st.earn || 0))} gp an hour (your GP / hr above), or takes off the time its profit saves you.${st.mistakes ? ` Counting ${st.mistakes} mistake${st.mistakes > 1 ? "s" : ""} per sword (−${10 * st.mistakes} quality).` : ""} "Swords / 4 h" is what the GE buy limits let one account buy; red runs out within 4 hours of play. "To Smithing ${goal()}" counts the XP Kovac pays when you hand in a sword (the machines add a little more), and what to buy for all those swords.</p>
       <div class="board"><table><thead><tr><th>Mix (28 bars)</th><th class="r">Metal score</th><th class="r">Sections</th><th class="r">Cost</th><th class="r simple-hide">Coins back</th><th class="r">XP / sword</th><th class="r">Rep / sword</th><th class="r simple-hide">XP / hr</th><th class="r" title="XP per hour, counting the time it takes to earn the coins at your GP / hr">Effective XP / hr</th><th class="r">${ui.t("GP / XP", "Coins per XP")}</th><th class="r" title="Swords' worth you can buy every 4 hours with the GE buy limits">Swords / 4 h</th><th class="r">To Smithing ${goal()}</th></tr></thead><tbody>
         ${best.map(x => row(x, true, [x === optimal ? `<span class="pill good">Optimal</span>` : "", x === fastest ? `<span class="pill">Most XP</span>` : "", x === cheapest ? `<span class="pill warn">Cheapest XP</span>` : ""].join(" "))).join("")}
         ${better.length ? `<tr><td colspan="12" class="muted"><b>Better, once the group unlocks it</b></td></tr>${better.map(x => row(x, false, `<span class="pill bad">Locked</span>`)).join("")}` : ""}
@@ -345,6 +348,13 @@ export function mount(root) {
         <span class="chip">${ui.t("GP / XP", "Coins per XP")} <b>${isFinite(cost) ? gpxp(x, rv).toFixed(1) : "–"}</b></span>
         ${locked.length ? `<span class="pill bad">${locked.map(p => esc(p.m.name)).join(", ")} not unlocked</span>` : ""}
         ${lowLevel.length ? `<span class="pill bad">Needs Smithing ${Math.max(...lowLevel.map(p => p.m.level))}</span>` : ""}</div>`;
+      // To the goal level: swords, and what to buy for them (cheapest bar or item per metal, as above).
+      const need = Math.max(0, xpForLevel(goal()) - xpNow());
+      if (need && xp > 0) {
+        const swords = Math.ceil(need / xp), hours = swords / perHour(x);
+        const buy = parts.map(p => { const s = p.m.open || p.m.any; return s ? `<b>${nf.format(Math.ceil(p.n / s.bars) * swords)}</b> × ${esc(s.name)}` : `${esc(p.m.name)}: no price`; }).join(", ");
+        body += `<p class="fine">To Smithing ${goal()}: <b>${nf.format(swords)}</b> swords, about ${hours < 10 ? hours.toFixed(1) : Math.round(hours)} h${isFinite(cost) ? `, ${gp(swords * cost)} to buy` : ""}. Buy ${buy}.</p>`;
+      }
     }
     $('[data-f="tryres"]').innerHTML = body;
   }
