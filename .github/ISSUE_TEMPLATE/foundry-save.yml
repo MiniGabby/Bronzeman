@@ -1,0 +1,23 @@
+name: Save Giants' Foundry rewards
+description: Opened by the Giants' Foundry page on the site. Just press Create; a GitHub Action saves it and closes the issue.
+title: "[Foundry] "
+labels: ["foundry-save"]
+body:
+  - type: markdown
+    attributes:
+      value: This was filled in by the Giants' Foundry page. Press **Create** and the site saves these rewards within a minute or two. No need to change anything.
+  - type: input
+    id: account
+    attributes:
+      label: Account
+      description: The RuneScape name these rewards belong to.
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Saved rewards
+      description: Filled in by the site. Don't edit.
+      render: json
+    validations:
+      required: true
