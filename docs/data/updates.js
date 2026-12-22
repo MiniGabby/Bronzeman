@@ -3,6 +3,12 @@
 // what changed in plain words, and optionally a link to the page ("#/merch").
 export default [
   {
+    date: "2026-12-22", title: "Light mode: warmer and easier to read",
+    items: [
+      "Light mode now has a warm paper background, darker text and terracotta buttons and links. The small grey text in particular stands out more. Dark mode hasn't changed; the site follows your device's setting."
+    ]
+  },
+  {
     date: "2026-12-11", title: "Smithing: a Giants' Foundry guide", link: "#/foundry",
     items: [
       "New page under Smithing (the link is at the top of the Smithing guide): which bars to put in Kovac's crucible. For each difficulty it shows the best mix of two metals you can use at your level, what it costs at live GE prices, and the XP, coins and reputation per sword. Only metals the group has unlocked are used. There are two tables: one for melting down smithed items (like mithril scimitars or adamant battleaxes, often cheaper per bar) and one for buying the bars.",
