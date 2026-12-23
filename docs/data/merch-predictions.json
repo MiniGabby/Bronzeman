@@ -1,4 +1,4 @@
-{"generatedAt":"2026-12-22T23:30:42.000Z","settings":{"cash":1000000,"minVol":100,"candidates":40,"shown":25},"predictions":[
+{"generatedAt":"2026-12-23T06:29:46.000Z","settings":{"cash":1000000,"minVol":100,"candidates":40,"shown":25},"predictions":[
   {"made":1794743449,"id":2323,"name":"Apple pie","buyAt":1794758400,"sellAt":1794762000,"buy":68,"sell":94,"each":25,"qty":10000,"buyHit":0.57,"sellHit":0.54,"checked":{"bought":false,"sold":false,"buyReal":72,"sellReal":93}},
   {"made":1794743449,"id":22949,"name":"Battlefront teleport (tablet)","buyAt":1794758400,"sellAt":1794769200,"buy":2626,"sell":3241,"each":551,"qty":380,"buyHit":0.92,"sellHit":0.64,"checked":{"bought":false,"sold":true,"buyReal":3354,"sellReal":3493}},
   {"made":1794743449,"id":973,"name":"Charcoal","buyAt":1794812400,"sellAt":1794837600,"buy":127,"sell":156,"each":26,"qty":7874,"buyHit":0.78,"sellHit":0.73,"checked":{"bought":false,"sold":true,"buyReal":133,"sellReal":157}},
@@ -820,7 +820,7 @@
   {"made":1797901124,"id":2011,"name":"Curry","buyAt":1797962400,"sellAt":1798005600,"buy":279,"sell":350,"each":64,"qty":3584,"buyHit":0.64,"sellHit":0.79},
   {"made":1797901124,"id":29895,"name":"Frozen tear","buyAt":1797915600,"sellAt":1797933600,"buy":172,"sell":213,"each":37,"qty":5813,"buyHit":0.67,"sellHit":0.92,"checked":{"bought":true,"sold":true,"buyReal":172,"sellReal":186}},
   {"made":1797901124,"id":31475,"name":"Bolt of canvas","buyAt":1797944400,"sellAt":1797998400,"buy":1139,"sell":1411,"each":244,"qty":877,"buyHit":0.7,"sellHit":0.73},
-  {"made":1797901124,"id":2007,"name":"Spice","buyAt":1797940800,"sellAt":1797973200,"buy":51,"sell":71,"each":19,"qty":11000,"buyHit":1,"sellHit":0.67},
+  {"made":1797901124,"id":2007,"name":"Spice","buyAt":1797940800,"sellAt":1797973200,"buy":51,"sell":71,"each":19,"qty":11000,"buyHit":1,"sellHit":0.67,"checked":{"bought":false,"sold":true,"buyReal":56,"sellReal":63}},
   {"made":1797901124,"id":845,"name":"Oak longbow","buyAt":1797966000,"sellAt":1798012800,"buy":25,"sell":36,"each":11,"qty":18000,"buyHit":0.7,"sellHit":0.6},
   {"made":1797901124,"id":1975,"name":"Chocolate dust","buyAt":1797958800,"sellAt":1798009200,"buy":60,"sell":75,"each":14,"qty":13000,"buyHit":0.79,"sellHit":0.79},
   {"made":1797901124,"id":2003,"name":"Stew","buyAt":1797937200,"sellAt":1798005600,"buy":199,"sell":239,"each":36,"qty":5025,"buyHit":0.71,"sellHit":0.73},
@@ -852,7 +852,7 @@
   {"made":1797982242,"id":12627,"name":"Stamina potion(3)","buyAt":1798052400,"sellAt":1798088400,"buy":1845,"sell":2114,"each":227,"qty":542,"buyHit":0.73,"sellHit":0.75},
   {"made":1797982242,"id":5396,"name":"Oranges(5)","buyAt":1798041600,"sellAt":1798113600,"buy":1567,"sell":1808,"each":205,"qty":600,"buyHit":0.67,"sellHit":0.67},
   {"made":1797982242,"id":2289,"name":"Plain pizza","buyAt":1798034400,"sellAt":1798106400,"buy":588,"sell":671,"each":70,"qty":1700,"buyHit":0.89,"sellHit":0.71},
-  {"made":1797982242,"id":12642,"name":"Lumberyard teleport","buyAt":1797984000,"sellAt":1797991200,"buy":2790,"sell":3147,"each":295,"qty":358,"buyHit":0.67,"sellHit":0.6},
+  {"made":1797982242,"id":12642,"name":"Lumberyard teleport","buyAt":1797984000,"sellAt":1797991200,"buy":2790,"sell":3147,"each":295,"qty":358,"buyHit":0.67,"sellHit":0.6,"checked":{"bought":true,"sold":false,"buyReal":2722,"sellReal":2869}},
   {"made":1797982242,"id":5386,"name":"Apples(5)","buyAt":1798034400,"sellAt":1798092000,"buy":753,"sell":940,"each":169,"qty":600,"buyHit":0.64,"sellHit":0.53},
   {"made":1797982242,"id":2134,"name":"Raw rat meat","buyAt":1797998400,"sellAt":1798038000,"buy":45,"sell":53,"each":7,"qty":13000,"buyHit":0.62,"sellHit":0.8},
   {"made":1797982242,"id":820,"name":"Iron dart tip","buyAt":1798056000,"sellAt":1798142400,"buy":39,"sell":46,"each":7,"qty":13000,"buyHit":0.8,"sellHit":0.77},
