@@ -45,6 +45,7 @@ data/
   boats.json             Saved boat upgrades per account, written by the GitHub Action (don't edit by hand)
   foundry.json           Saved Giants' Foundry rewards per account, written by the GitHub Action (don't edit by hand)
   requests.json          Guide requests, written by the GitHub Action (don't edit by hand)
+  unlock-fixes.json      Who really unlocked an item the plugin put on the wrong name (add a line: id, name, by)
   unlocks.json           Unlocked items, synced from the plugin's database by the GitHub Action (don't edit by hand)
   methods/
     index.js             List of all methods (one import line each)

@@ -9,9 +9,14 @@
 // Only item id, name, who unlocked it and when are published. Items already in the file are kept,
 // even if they disappear from the database, and the earliest unlock time wins. The database is
 // writable by anyone, so items and member names that don't look real are skipped.
+//
+// The plugin can put an unlock on the wrong name: when a player's plugin missed someone's unlock and
+// they then get that item in a trade, it's written again under their name. docs/data/unlock-fixes.json
+// lists who really unlocked those items; it always wins over the database.
 const fs = require('fs');
 
 const OUT = 'docs/data/unlocks.json';
+const FIXES = 'docs/data/unlock-fixes.json';
 const MAX_NEW = 300;   // more new items than this in one run means something is wrong with the data
 
 function fail(message) {
@@ -93,9 +98,16 @@ const okMemberName = n => typeof n === 'string' && /^[A-Za-z0-9 _-]{1,12}$/.test
       earlier++;
     }
   }
+  let fixed = 0;
+  for (const { id, by } of JSON.parse(fs.readFileSync(FIXES, 'utf8'))) {
+    const known = items.get(id);
+    if (!known || known.by === by) continue;
+    items.set(id, { ...known, by });
+    fixed++;
+  }
   if (added > MAX_NEW) fail(`${added} new items in one go looks wrong, so nothing was changed.`);
-  console.log(`${added} new, ${earlier} with an earlier time, ${skipped} skipped (incomplete or odd-looking).`);
-  if (!added && !earlier) return;
+  console.log(`${added} new, ${earlier} with an earlier time, ${fixed} put on the right name, ${skipped} skipped (incomplete or odd-looking).`);
+  if (!added && !earlier && !fixed) return;
 
   const out = [...items.values()].sort((a, b) =>
     (b.at || '').localeCompare(a.at || '') || b.name.localeCompare(a.name));
