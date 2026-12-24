@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-23T20:40:06Z",
- "newestUnlockAt": "2026-12-23T20:30:27Z",
+ "generatedAt": "2026-12-24T00:37:41Z",
+ "newestUnlockAt": "2026-12-24T00:05:12Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,18 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 10456,
+   "name": "Zamorak mitre",
+   "at": "2026-12-24T00:05:12Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 22260,
+   "name": "Yew shield",
+   "at": "2026-12-23T23:59:19Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 31556,
    "name": "Swordtip squid",
@@ -418,7 +430,7 @@
    "id": 28810,
    "name": "Zombie axe",
    "at": "2026-12-09T17:36:37Z",
-   "by": "Lil Fool"
+   "by": "Mini Gabby"
   },
   {
    "id": 28899,
