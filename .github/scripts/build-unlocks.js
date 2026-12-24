@@ -80,13 +80,21 @@ const okMemberName = n => typeof n === 'string' && /^[A-Za-z0-9 _-]{1,12}$/.test
   const old = JSON.parse(fs.readFileSync(OUT, 'utf8'));
   const items = new Map(old.items.map(i => [i.id, i]));
 
+  const fixes = JSON.parse(fs.readFileSync(FIXES, 'utf8'));
+  const rightName = new Map(fixes.map(f => [f.id, f.by]));
+
   let added = 0, earlier = 0, skipped = 0;
   for (const [key, it] of Object.entries(unlocked)) {
     const id = Number(it && it.id != null ? it.id : key);
     const at = parseTime(it && it.acquiredAt);
-    const by = names[String(it && it.acquiredByAccountHash)];
+    const hash = it && it.acquiredByAccountHash;
+    const by = rightName.get(id) || names[String(hash)];
     if (!Number.isInteger(id) || id <= 0 || id > 100000 || !okItemName(it.name) || !at || !by) {
       skipped++;
+      // Never print the values themselves: this log is public.
+      const why = !it || !okItemName(it.name) ? 'odd or missing name' : !at ? 'odd or missing time'
+        : !by ? `owner isn't a known member (stored as ${typeof hash})` : 'odd id';
+      console.log(`Skipped item ${Number.isInteger(id) ? id : '?'}: ${why}.`);
       continue;
     }
     const known = items.get(id);
@@ -99,7 +107,7 @@ const okMemberName = n => typeof n === 'string' && /^[A-Za-z0-9 _-]{1,12}$/.test
     }
   }
   let fixed = 0;
-  for (const { id, by } of JSON.parse(fs.readFileSync(FIXES, 'utf8'))) {
+  for (const { id, by } of fixes) {
     const known = items.get(id);
     if (!known || known.by === by) continue;
     items.set(id, { ...known, by });
