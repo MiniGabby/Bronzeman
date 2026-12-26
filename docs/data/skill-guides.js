@@ -171,7 +171,7 @@ export default {
       },
       {
         key: "cheapest", name: "Cheapest", prefer: "cheap",
-        intro: "Cut unstrung bows from logs and sell them: about 1,700 per hour, and the bow is usually worth about as much as the logs. Longbows give more XP than shortbows from the same log. Slow but relaxed. Stringing the bows gives the same XP again; look at the stringing methods below if bows (u) don't sell.",
+        intro: "Cut unstrung bows from logs and sell them: about 1,700 per hour, and the bow is usually worth about as much as the logs. Longbows give more XP than shortbows from the same log. From 70, buy unstrung yew and later magic longbows and string them: the same XP per bow, about 2,400 per hour, and usually more profit than cutting. Slow but relaxed.",
         route: [
           { from: 1, to: 5, method: "fletch-arrow-shafts" },
           { from: 5, to: 10, method: "fletch-shortbows" },
@@ -182,8 +182,8 @@ export default {
           { from: 40, to: 50, method: "fletch-willow-longbows" },
           { from: 50, to: 55, method: "fletch-maple-shortbows" },
           { from: 55, to: 70, method: "fletch-maple-longbows" },
-          { from: 70, to: 85, method: "fletch-yew-longbows" },
-          { from: 85, to: 99, method: "fletch-magic-longbows" }
+          { from: 70, to: 85, method: "fletch-string-yew-longbows" },
+          { from: 85, to: 99, method: "fletch-string-magic-longbows", note: "Magic longbow (u) not unlocked yet? Cut one yourself from a magic log first, then you can buy the rest." }
         ]
       },
       {

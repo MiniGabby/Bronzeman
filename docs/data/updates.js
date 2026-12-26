@@ -3,6 +3,13 @@
 // what changed in plain words, and optionally a link to the page ("#/merch").
 export default [
   {
+    date: "2026-12-26", title: "Fletching: string bows from 70 on the Cheapest route", link: "#/training/fletching",
+    items: [
+      "The Cheapest route now strings yew longbows from 70 to 85 and magic longbows from 85 to 99, instead of cutting them. At today's prices that earns more per XP, and it's about 40% faster.",
+      "Magic longbow (u) isn't unlocked yet: cut one yourself first (level 85), then the group can buy the rest."
+    ]
+  },
+  {
     date: "2026-12-22", title: "Light mode: warmer and easier to read",
     items: [
       "Light mode now has a warm paper background, darker text and terracotta buttons and links. The small grey text in particular stands out more. Dark mode hasn't changed; the site follows your device's setting."
