@@ -3,6 +3,13 @@
 // what changed in plain words, and optionally a link to the page ("#/merch").
 export default [
   {
+    date: "2026-12-26", title: "Unlock goals: who's closest is now right", link: "#/unlocked",
+    items: [
+      "Levels for gathering a material no longer count once the group has unlocked that material. For a magic longbow (u) you can buy the magic logs, so only Fletching 85 counts and not Woodcutting 75.",
+      "When several players are equally close, they're now all named."
+    ]
+  },
+  {
     date: "2026-12-26", title: "Fletching: string bows from 70 on the Cheapest route", link: "#/training/fletching",
     items: [
       "The Cheapest route now strings yew longbows from 70 to 85 and magic longbows from 85 to 99, instead of cutting them. At today's prices that earns more per XP, and it's about 40% faster.",

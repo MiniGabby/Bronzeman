@@ -131,7 +131,9 @@ export function mount(root) {
     const c = g.who[0];
     // Only a quest or diary is missing: nobody is "closest" in levels.
     if (c.need.every(n => n.text)) return `<span class="muted">Nobody yet</span><div class="sub2">${esc(c.need.map(n => `Needs ${n.text}`).join(", "))}</div>`;
-    return `Closest: <b>${esc(c.p.name)}</b><div class="sub2">${esc(c.need.map(n => n.text ? `needs ${n.text}` : `${n.s} ${n.have}/${n.l}`).join(", "))}</div>`;
+    // Several players can be exactly as close, with the same levels still missing.
+    const key = w => JSON.stringify(w.need), tied = g.who.filter(w => key(w) === key(c));
+    return `Closest: <b>${esc(tied.map(w => w.p.name).join(", "))}</b><div class="sub2">${esc(c.need.map(n => n.text ? `needs ${n.text}` : `${n.s} ${n.have}/${n.l}`).join(", "))}</div>`;
   }
 
   function render() { renderSummary(); renderGoals(); renderRows(); }

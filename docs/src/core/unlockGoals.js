@@ -2,23 +2,30 @@
 // One unlock opens GE buying for all six of us, so these are the best "first ones" to go and get.
 import METHODS from "../../data/methods/index.js";
 import GUIDES from "../../data/skill-guides.js";
-import { REQS, GATES } from "../../data/unlock-tips.js";
+import { REQS, GATES, MATERIALS } from "../../data/unlock-tips.js";
 import { tipFor } from "./unlockTips.js";
 import * as unlocks from "./unlocks.js";
 import * as group from "./players.js";
 
 const reqsByName = Object.fromEntries(Object.entries(REQS).map(([k, v]) => [k.toLowerCase(), v]));
 const gatesByName = Object.fromEntries(Object.entries(GATES).map(([k, v]) => [k.toLowerCase(), v]));
+const materialsByName = Object.fromEntries(Object.entries(MATERIALS).map(([k, v]) => [k.toLowerCase(), v]));
 // Does the player have one of a gate's quests or diaries? Unknown (no WikiSync data) counts as no.
 const passes = (p, gate) => gate.any.some(x => {
   const [kind, name] = [x.slice(0, x.indexOf(":")), x.slice(x.indexOf(":") + 1)];
   return kind === "quest" ? group.questDone(p, name) === true : group.diaryDone(p, name) === true;
 });
 
-/** Skill levels needed to get one, or null when unknown. Unfinished potions use their herb. */
+/**
+ * Skill levels needed to get one, or null when unknown. Unfinished potions use their herb.
+ * Skills that only serve to gather a material are left out once that material is unlocked.
+ */
 export function reqsFor(name) {
   const key = String(name).toLowerCase();
-  if (reqsByName[key]) return reqsByName[key];
+  if (reqsByName[key]) {
+    const skip = new Set(Object.entries(materialsByName[key] || {}).filter(([m]) => unlocks.hasName(m)).flatMap(([, skills]) => skills));
+    return Object.fromEntries(Object.entries(reqsByName[key]).filter(([s]) => !skip.has(s)));
+  }
   const unf = key.match(/^(.+) potion \(unf\)$/);
   if (unf) return reqsByName[unf[1]] || null;
   return null;

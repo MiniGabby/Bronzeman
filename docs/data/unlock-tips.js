@@ -148,3 +148,24 @@ export const REQS = {
   "Nickel ore": { Mining: 74 }, "Cupronickel bar": { Mining: 74, Smithing: 74 },
   "Magic stone": {}, "Relicym's balm(4)": { Herblore: 8 }
 };
+
+// Skills in REQS that are only there to get a material yourself: once the group has unlocked ONE of
+// these materials you can buy it, so those skills stop counting. Item: { material: [skills] }.
+export const MATERIALS = {
+  "Maple longbow (u)": { "Maple logs": ["Woodcutting"] },
+  "Yew longbow (u)": { "Yew logs": ["Woodcutting"] },
+  "Magic longbow (u)": { "Magic logs": ["Woodcutting"] },
+  "Adamantite bar": { "Adamantite ore": ["Mining"] },
+  "Runite bar": { "Runite ore": ["Mining"] },
+  "Cupronickel bar": { "Nickel ore": ["Mining"] },
+  "Adamant dart tip": { "Adamantite ore": ["Mining"], "Adamantite bar": ["Mining"] },
+  "Rune dart tip": { "Runite ore": ["Mining"], "Runite bar": ["Mining"] },
+  "Adamantite nails": { "Adamantite ore": ["Mining"], "Adamantite bar": ["Mining"] },
+  "Rune nails": { "Runite ore": ["Mining"], "Runite bar": ["Mining"] },
+  "Adamant keel parts": { "Adamantite ore": ["Mining"], "Adamantite bar": ["Mining"] },
+  "Water orb": { "Unpowered orb": ["Crafting"] }, "Earth orb": { "Unpowered orb": ["Crafting"] },
+  "Fire orb": { "Unpowered orb": ["Crafting"] }, "Air orb": { "Unpowered orb": ["Crafting"] },
+  "Mahogany plank": { "Mahogany logs": ["Woodcutting"] },
+  "Camphor plank": { "Camphor logs": ["Woodcutting", "Sailing"] },
+  "Ironwood plank": { "Ironwood logs": ["Woodcutting", "Sailing"] }
+};
