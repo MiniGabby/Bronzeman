@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-26T21:46:41Z",
- "newestUnlockAt": "2026-12-26T20:17:43Z",
+ "generatedAt": "2026-12-27T05:40:01Z",
+ "newestUnlockAt": "2026-12-26T23:23:49Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,24 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 72,
+   "name": "Magic shortbow (u)",
+   "at": "2026-12-26T23:23:49Z",
+   "by": "Mini Gabby"
+  },
+  {
+   "id": 12279,
+   "name": "Mithril platelegs (g)",
+   "at": "2026-12-26T23:20:38Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 12407,
+   "name": "Pest control teleport",
+   "at": "2026-12-26T23:15:24Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 4127,
    "name": "Mithril boots",
