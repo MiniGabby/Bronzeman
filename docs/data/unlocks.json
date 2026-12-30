@@ -1,6 +1,6 @@
 {
- "generatedAt": "2026-12-29T23:33:10Z",
- "newestUnlockAt": "2026-12-29T20:01:14Z",
+ "generatedAt": "2026-12-30T06:14:23Z",
+ "newestUnlockAt": "2026-12-30T00:35:06Z",
  "exports": 12,
  "members": [
   "Arcanekitten",
@@ -12,6 +12,18 @@
   "Mini Gabby"
  ],
  "items": [
+  {
+   "id": 4749,
+   "name": "Torag's platebody",
+   "at": "2026-12-30T00:35:06Z",
+   "by": "Lil Fool"
+  },
+  {
+   "id": 4736,
+   "name": "Karil's leathertop",
+   "at": "2026-12-30T00:35:06Z",
+   "by": "Lil Fool"
+  },
   {
    "id": 70,
    "name": "Magic longbow (u)",
