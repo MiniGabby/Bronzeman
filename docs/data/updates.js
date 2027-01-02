@@ -3,6 +3,13 @@
 // what changed in plain words, and optionally a link to the page ("#/merch").
 export default [
   {
+    date: "2027-01-02", title: "Money makers: cutting and stringing bows", link: "#/money",
+    items: [
+      "The Fletching bow methods, from shortbows to magic longbows, are now on the Money makers tab too, ranked by live profit like the rest. Some can lose money at today's prices, so check the profit first.",
+      "Arrows and darts are still only under Skill training, because they take a lot of clicking."
+    ]
+  },
+  {
     date: "2026-12-26", title: "Unlock goals: who's closest is now right", link: "#/unlocked",
     items: [
       "Levels for gathering a material no longer count once the group has unlocked that material. For a magic longbow (u) you can buy the magic logs, so only Fletching 85 counts and not Woodcutting 75.",

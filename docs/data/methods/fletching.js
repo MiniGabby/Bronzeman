@@ -1,4 +1,5 @@
 // Fletching training methods used by the Fletching routes (data/skill-guides.js).
+// Cutting and stringing bows is also on the Money makers tab; shafts, arrows and darts are training only.
 // Levels and XP checked on the wiki's Fletching page, 3 Oct 2026. Items by exact GE name.
 // Rates: cutting a bow takes 3 ticks (about 1,700 per hour with banking), stringing about 2,400 per hour.
 // Arrows and darts are made in sets (15 arrows, 10 darts) and are click-intensive: the rates
@@ -10,7 +11,7 @@ const BANK = "Any bank works; the Grand Exchange is the easiest because you can 
 const cut = (id, name, level, log, bow, xp, shafts) => ({
   id: `fletch-${id}`,
   name: `Fletching ${name}`,
-  tags: ["training"],
+  tags: shafts ? ["training"] : ["training", "money"],
   guide: GUIDE,
   reqs: { skills: { Fletching: level }, items: ["Knife"] },
   action: shafts ? "log" : "bow",
@@ -28,7 +29,7 @@ const cut = (id, name, level, log, bow, xp, shafts) => ({
 const string = (id, name, level, unstrung, bow, xp) => ({
   id: `fletch-${id}`,
   name: `Fletching ${name}`,
-  tags: ["training"],
+  tags: ["training", "money"],
   guide: GUIDE,
   reqs: { skills: { Fletching: level } },
   action: "bow",
